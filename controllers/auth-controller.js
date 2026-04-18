@@ -16,11 +16,16 @@ export const signup = async (req, res) => {
 		// hash password
 		const hashedPassword = await bcrypt.hash(password, 10);
 
+		const isFirstUser = (await User.countDocuments()) === 0;
+
+		const role = isFirstUser ? "admin" : "user";
+
 		// create user
 		const user = await User.create({
 			name,
 			email,
 			password: hashedPassword,
+			role,
 		});
 
 		// generate token
