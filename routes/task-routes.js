@@ -8,14 +8,21 @@ import {
 	assignTask,
 } from "../controllers/task-controller.js";
 
+import validate from "../middlewares/validate-middleware.js";
+import {
+	createTaskSchema,
+	updateStatusSchema,
+	assignTaskSchema,
+} from "../validators/task-validator.js";
+
 const router = express.Router();
 
-// all protected
-router.use(authMiddleware);
+// all protected // gets user info(id & role) from token.
+router.use("/", authMiddleware);
 
-router.post("/", createTask);
+router.post("/", validate(createTaskSchema), createTask);
 router.get("/", getTasks);
-router.patch("/:id/status", updateTaskStatus);
-router.patch("/:id/assign", assignTask);
+router.patch("/:id/status", validate(updateStatusSchema), updateTaskStatus);
+router.patch("/:id/assign", validate(assignTaskSchema), assignTask);
 
 export default router;
