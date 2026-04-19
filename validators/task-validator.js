@@ -23,3 +23,9 @@ export const assignTaskSchema = Joi.object({
 		"string.empty": "assignedTo is Required.",
 	}),
 });
+
+export const updateTaskSchema = Joi.object({
+	title: Joi.string().optional(),
+	description: Joi.string().allow("", null),
+	dueDate: Joi.date().iso().optional(),
+});

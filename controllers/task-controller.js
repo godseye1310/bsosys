@@ -106,3 +106,67 @@ export const assignTask = async (req, res) => {
 		res.status(500).json({ message: error.message });
 	}
 };
+
+// GET TASK BY ID
+export const getTaskById = async (req, res) => {
+	try {
+		const task = await Task.findById(req.params.id)
+			.populate("assignedTo", "name email")
+			.populate("createdBy", "name email");
+
+		if (!task) {
+			return res.status(404).json({ message: "Task not found" });
+		}
+
+		// RBAC check
+		if (
+			req.user.role === "user" &&
+			String(task.assignedTo?._id) !== String(req.user._id)
+		) {
+			return res.status(403).json({ message: "Not allowed" });
+		}
+
+		if (
+			req.user.role === "manager" &&
+			String(task.createdBy?._id) !== String(req.user._id) &&
+			String(task.assignedTo?._id) !== String(req.user._id)
+		) {
+			return res.status(403).json({ message: "Not allowed" });
+		}
+
+		res.status(200).json(task);
+	} catch (error) {
+		res.status(500).json({ message: error.message });
+	}
+};
+
+// UPDATE TASK DETAILS (Admin or creator only)
+export const updateTask = async (req, res) => {
+	try {
+		const { title, description, dueDate } = req.body;
+
+		const task = await Task.findById(req.params.id);
+
+		if (!task) {
+			return res.status(404).json({ message: "Task not found" });
+		}
+
+		// Only admin or creator
+		if (
+			req.user.role !== "admin" &&
+			String(task.createdBy) !== String(req.user._id)
+		) {
+			return res.status(403).json({ message: "Not allowed" });
+		}
+
+		if (title) task.title = title;
+		if (description) task.description = description;
+		if (dueDate) task.dueDate = new Date(dueDate);
+
+		await task.save();
+
+		res.status(200).json(task);
+	} catch (error) {
+		res.status(500).json({ message: error.message });
+	}
+};
