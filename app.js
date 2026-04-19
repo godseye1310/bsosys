@@ -5,9 +5,12 @@ import routes from "./routes/index.js";
 const app = express();
 
 // middlewares
-app.use(cors());
+app.use(
+	cors({
+		origin: "*",
+	}),
+);
 app.use(express.json());
-
 
 // root route (sanity check)
 app.get("/", (req, res) => {
